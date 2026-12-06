@@ -59,8 +59,9 @@
   $(document).ready(function() {
     if (window.location.hash) {
       var initial_nav = window.location.hash;
-      if ($(initial_nav).length) {
-        var scrollto = $(initial_nav).offset().top;
+      var target = document.getElementById(initial_nav.slice(1));
+      if (target && !target.matches('.portfolio-group-heading h3')) {
+        var scrollto = $(target).offset().top;
         $('html, body').animate({
           scrollTop: scrollto
         }, 1500, 'easeInOutExpo');
@@ -158,30 +159,90 @@
 
   const portfolio = document.getElementById('portfolio');
   if (portfolio) {
+    const portfolioNav = portfolio.querySelector('.portfolio-nav');
+    const categoryLinks = portfolioNav.querySelectorAll('a');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const dialog = portfolio.querySelector('.portfolio-dialog');
     const galleryImage = dialog.querySelector('.portfolio-gallery img');
+    const galleryVideo = dialog.querySelector('.portfolio-gallery video');
     const galleryCaption = dialog.querySelector('.portfolio-gallery figcaption');
     const galleryControls = dialog.querySelector('.portfolio-gallery-controls');
     const galleryOriginal = dialog.querySelector('.portfolio-gallery-original');
-    let screenshots = [];
-    let screenshotIndex = 0;
+    let galleryItems = [];
+    let galleryIndex = 0;
     let detailsButton;
 
-    portfolio.querySelectorAll('[data-project-count]').forEach(function(label) {
-      const group = label.closest('.portfolio-group') || portfolio;
-      const count = group.querySelectorAll('.portfolio-card').length;
-      label.textContent = count + (count === 1 ? ' project' : ' projects');
-      label.hidden = false;
+    function updatePortfolioNav() {
+      const hash = window.location.hash;
+      const currentCategory = !hash || hash === '#portfolio' ? categoryLinks[0].hash : hash;
+      categoryLinks.forEach(function(link) {
+        if (link.hash === currentCategory) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    portfolioNav.addEventListener('click', function(event) {
+      const link = event.target.closest('a');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const heading = document.getElementById(link.hash.slice(1));
+      event.preventDefault();
+      if (window.location.hash !== link.hash) {
+        history.pushState(null, '', link.hash);
+      }
+      updatePortfolioNav();
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
     });
 
-    function showScreenshot() {
-      const screenshot = screenshots[screenshotIndex];
-      galleryImage.alt = screenshot.textContent;
-      galleryImage.src = screenshot.href;
-      galleryOriginal.href = screenshot.href;
-      galleryCaption.textContent = screenshots.length === 1
-        ? screenshot.textContent
-        : (screenshotIndex + 1) + ' / ' + screenshots.length + ' · ' + screenshot.textContent;
+    window.addEventListener('hashchange', updatePortfolioNav);
+    updatePortfolioNav();
+
+    categoryLinks.forEach(function(link) {
+      const heading = document.getElementById(link.hash.slice(1));
+      const group = heading.closest('.portfolio-group');
+      const count = group.querySelectorAll('.portfolio-card').length;
+      const countText = count + (count === 1 ? ' project' : ' projects');
+      const groupCount = group.querySelector('[data-project-count]');
+      const badge = link.querySelector('.portfolio-nav-count');
+      const label = link.querySelector('.portfolio-nav-label').textContent;
+
+      groupCount.textContent = countText;
+      groupCount.hidden = false;
+      badge.textContent = count;
+      badge.hidden = false;
+      link.setAttribute('aria-label', label + ', ' + countText);
+    });
+
+    function unloadGalleryVideo() {
+      if (galleryVideo.hasAttribute('src')) {
+        galleryVideo.removeAttribute('src');
+        galleryVideo.load();
+      }
+    }
+
+    function showGalleryItem() {
+      const item = galleryItems[galleryIndex];
+      const isVideo = item.hasAttribute('data-gallery-video');
+      galleryImage.hidden = isVideo;
+      galleryVideo.hidden = !isVideo;
+
+      if (isVideo) {
+        galleryVideo.src = item.href;
+      } else {
+        unloadGalleryVideo();
+        galleryImage.alt = item.textContent;
+        galleryImage.src = item.href;
+      }
+
+      galleryOriginal.href = item.href;
+      galleryOriginal.textContent = isVideo ? 'Open video' : 'Open full-size screenshot';
+      galleryCaption.textContent = galleryItems.length === 1
+        ? item.textContent
+        : (galleryIndex + 1) + ' / ' + galleryItems.length + ' · ' + item.textContent;
     }
 
     portfolio.addEventListener('click', function(event) {
@@ -194,10 +255,10 @@
       dialog.querySelector('#portfolio-dialog-title').textContent = card.querySelector('h4').textContent;
       dialog.querySelector('#portfolio-dialog-description').textContent = card.querySelector('.portfolio-description').textContent;
       dialog.querySelector('.portfolio-dialog-visit').href = card.querySelector('.portfolio-visit').href;
-      screenshots = Array.from(card.querySelectorAll('.portfolio-screenshots a'));
-      screenshotIndex = 0;
-      galleryControls.hidden = screenshots.length < 2;
-      showScreenshot();
+      galleryItems = Array.from(card.querySelectorAll('.portfolio-screenshots a'));
+      galleryIndex = 0;
+      galleryControls.hidden = galleryItems.length < 2;
+      showGalleryItem();
       dialog.showModal();
       dialog.scrollTop = 0;
       document.body.classList.add('portfolio-dialog-open');
@@ -208,8 +269,8 @@
       if (!button) return;
 
       const step = Number(button.dataset.galleryStep);
-      screenshotIndex = (screenshotIndex + step + screenshots.length) % screenshots.length;
-      showScreenshot();
+      galleryIndex = (galleryIndex + step + galleryItems.length) % galleryItems.length;
+      showGalleryItem();
     });
 
     dialog.addEventListener('click', function(event) {
@@ -217,6 +278,7 @@
     });
 
     dialog.addEventListener('close', function() {
+      unloadGalleryVideo();
       document.body.classList.remove('portfolio-dialog-open');
       detailsButton.focus({ preventScroll: true });
     });

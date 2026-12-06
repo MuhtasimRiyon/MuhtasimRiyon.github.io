@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Template Main CSS File -->
-  <link href="assets/css/style.css?v=20261126-portfolio-cards" rel="stylesheet">
+  <link href="assets/css/style.css?v=20261206-portfolio-video" rel="stylesheet">
   <link href="assets/css/theme.css?v=20261117-plain-resume" rel="stylesheet">
   <link href="assets/css/ambient.css?v=20261117" rel="stylesheet">
   <link href="assets/css/responsive.css?v=20261117" rel="stylesheet">
@@ -547,15 +547,38 @@
 
     <!-- ======= Portfolio Section ======= -->
     <section id="portfolio" class="portfolio section-bg">
-      <div class="container" data-aos="fade-up">
+      <div class="container" data-aos="fade">
         <div class="section-title">
           <h2>Portfolio</h2>
-          <p data-project-count hidden></p>
         </div>
+
+        <nav class="portfolio-nav" aria-label="Portfolio categories">
+          <a href="#jabait-projects">
+            <i class="bx bx-briefcase" aria-hidden="true"></i>
+            <span class="portfolio-nav-text">
+              <span class="portfolio-nav-label">JABA IT Ltd.</span>
+              <span class="portfolio-nav-count" aria-hidden="true" hidden></span>
+            </span>
+          </a>
+          <a href="#personal-projects">
+            <i class="bx bx-folder" aria-hidden="true"></i>
+            <span class="portfolio-nav-text">
+              <span class="portfolio-nav-label">Personal Projects</span>
+              <span class="portfolio-nav-count" aria-hidden="true" hidden></span>
+            </span>
+          </a>
+          <a href="#game-projects">
+            <i class="bx bx-joystick" aria-hidden="true"></i>
+            <span class="portfolio-nav-text">
+              <span class="portfolio-nav-label">Games</span>
+              <span class="portfolio-nav-count" aria-hidden="true" hidden></span>
+            </span>
+          </a>
+        </nav>
 
         <div class="portfolio-group" aria-labelledby="jabait-projects">
           <div class="portfolio-group-heading">
-            <h3 id="jabait-projects">JABA IT Ltd.</h3>
+            <h3 id="jabait-projects" tabindex="-1">JABA IT Ltd.</h3>
             <span data-project-count hidden></span>
           </div>
           <div class="row">
@@ -625,7 +648,7 @@
 
         <div class="portfolio-group" aria-labelledby="personal-projects">
           <div class="portfolio-group-heading">
-            <h3 id="personal-projects">Personal Projects</h3>
+            <h3 id="personal-projects" tabindex="-1">Personal Projects</h3>
             <span data-project-count hidden></span>
           </div>
           <div class="row">
@@ -712,6 +735,8 @@
                 </div>
                 <p class="portfolio-description" hidden>Search for blood donors and register as a donor so people looking for blood can find you.</p>
                 <div class="portfolio-screenshots" hidden>
+                  <a href="assets/video/portfolio/roktojibon-promo.mp4" data-gallery-video>RoktoJibon promo video</a>
+                  <a href="assets/img/portfolio/roktojibon-showcase.png">RoktoJibon bilingual platform showcase</a>
                   <a href="assets/img/portfolio/roktojibon-home.png">Homepage and donor search</a>
                   <a href="assets/img/portfolio/roktojibon-login.png">Donor login</a>
                   <a href="assets/img/portfolio/roktojibon-register.png">Donor registration</a>
@@ -723,7 +748,7 @@
 
         <div class="portfolio-group" aria-labelledby="game-projects">
           <div class="portfolio-group-heading">
-            <h3 id="game-projects">Games</h3>
+            <h3 id="game-projects" tabindex="-1">Games</h3>
             <span data-project-count hidden></span>
           </div>
           <div class="row">
@@ -748,6 +773,27 @@
                 </div>
               </article>
             </div>
+
+            <div class="col-lg-4 col-md-6 portfolio-item">
+              <article class="portfolio-card">
+                <div class="portfolio-cover">
+                  <img src="assets/img/portfolio/rock-paper-scissors-round.png" alt="Rock Paper Scissors showing a winning round and the scoreboard" loading="lazy">
+                </div>
+                <div class="portfolio-card-body">
+                  <h4>Rock Paper Scissors</h4>
+                  <p>Single-player browser game</p>
+                  <div class="portfolio-actions">
+                    <button type="button" class="portfolio-action" data-project-details aria-haspopup="dialog" aria-label="View Rock Paper Scissors details">View details</button>
+                    <a href="https://rock-paper-scissors.muhtasimriyon.xyz/" class="portfolio-visit" target="_blank" rel="noopener noreferrer" aria-label="Play Rock Paper Scissors in a new tab">Play game</a>
+                  </div>
+                </div>
+                <p class="portfolio-description" hidden>Choose rock, paper, or scissors to play against the computer. The game reveals both moves, explains the result, and tracks wins, losses, and draws. Select Restart to clear the score.</p>
+                <div class="portfolio-screenshots" hidden>
+                  <a href="assets/img/portfolio/rock-paper-scissors-round.png">Rock beats scissors in a winning round</a>
+                  <a href="assets/img/portfolio/rock-paper-scissors-board.png">Starting board with the three move options</a>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
       </div>
@@ -766,8 +812,9 @@
           <p id="portfolio-dialog-description"></p>
           <a class="portfolio-visit portfolio-dialog-visit" target="_blank" rel="noopener noreferrer">Visit site</a>
           <figure class="portfolio-gallery">
-            <img alt="">
-            <figcaption aria-live="polite"></figcaption>
+            <img alt="" hidden>
+            <video controls playsinline preload="metadata" aria-labelledby="portfolio-gallery-caption" hidden></video>
+            <figcaption id="portfolio-gallery-caption" aria-live="polite"></figcaption>
           </figure>
           <div class="portfolio-gallery-footer">
             <div class="portfolio-gallery-controls" hidden>
@@ -1073,7 +1120,7 @@
   <script src="assets/vendor/aos/aos.js"></script>
 
   <!-- Template Main JS File -->
-  <script src="assets/js/main.js?v=20261126-portfolio"></script>
+  <script src="assets/js/main.js?v=20261206-portfolio-video"></script>
   <script src="assets/js/ambient.js?v=20261117-visible-glow"></script>
 
 </body>
